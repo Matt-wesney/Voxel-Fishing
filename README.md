@@ -4,7 +4,7 @@
 
 A quiet voxel fishing game on an alpine lake. Cast from the cedar pier, watch for a dip in the float, and follow the fish through the shallows. Press **P** for a full-screen view of the lake.
 
-**[Play Stillwater](https://dovvnloading.github.io/Voxel-Fishing/)**
+**[Play Stillwater](https://matt-wesney.github.io/Voxel-Fishing/)**
 
 ![Willow Pier at golden hour. A lantern lights the cedar dock and the sun glitters on open water.](docs/screenshots/living-panorama.jpg)
 
