@@ -443,7 +443,7 @@ function tick(dt,render=true){
   atmosphere.update(visualTime,dt,light);world.update(visualTime,dt,light,state,lake.target,environment.reducedMotion,paused);updateLight?.(environment.hour);lake.update(visualTime,dt,light,state,world.rodTip,world.groundHeight,environment.reducedMotion,paused);
   world.setWaterlineLevel(lake.water.position.y);
   audio.setEnvironment({night:light.night,wind:light.wind,spot:state.spot,season:light.season});
-  audio.update(elapsed);if(state.holding && !paused)audio.event('reel',state);
+  audio.update(elapsed, camera.position, lookBase);if(state.holding && !paused)audio.event('reel',state);
   if(!environment.photoMode&&(environment.closeView||framedClose||lake.followingRelease)){
     const spot=world.spots.find(s=>s.id===state.spot);
     if(spot)frameSpot(spot,state);
