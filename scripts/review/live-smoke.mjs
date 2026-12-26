@@ -6,7 +6,7 @@ import { ready, state, nextFrame } from './state.mjs';
 import { screenshot } from './screenshot.mjs';
 import { isFatalConsoleMessage } from './live-smoke-helpers.mjs';
 
-const liveUrl='https://dovvnloading.github.io/Voxel-Fishing/';
+const liveUrl='https://matt-wesney.github.io/Voxel-Fishing/';
 const output='artifacts/live-smoke';
 
 // Retry propagation only, before loading any game code. Never retry away a
