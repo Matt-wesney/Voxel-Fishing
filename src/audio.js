@@ -21,7 +21,7 @@ export function createAudio({ enabled: initialEnabled = true, volume: initialVol
   let volume = Math.max(0, Math.min(1, initialVolume));
   let context = null;
   let master = null, ambientBus = null, interactionBus = null, musicBus, musicDuck;
-  let scorePlayer, bedPlayer;
+  let scorePlayer, bedPlayer, shorelife;
   let selection = scoreId(music);
   let balance = Object.hasOwn(SCORE_LEVELS, musicLevel) ? musicLevel : 'standard';
   // Audio has its own reproducible streams. Do not seed from Math.random:
@@ -107,10 +107,15 @@ export function createAudio({ enabled: initialEnabled = true, volume: initialVol
       musicDuck = createMusicDucker(context, musicBus);
       scorePlayer = createScorePlayer(context, musicDuck.input);
       bedPlayer=createBedPlayer(context,ambientBus);
+
       noiseBuffer = makeNoise();
       windGain = continuousNoise(330, 'lowpass', .08, -.24);
       waterGain = continuousNoise(680, 'bandpass', .09, .28);
       const owner = context;
+      import('./shorelife.js').then(({createShorelife}) => {
+        if (owner === context && !disposed)
+          shorelife = createShorelife(owner, ambientBus, track, audioSeed ^ 0x4c414b45);
+      }).catch(() => {}); // Preserve the base mix if the optional chunk fails.
       owner.onstatechange = () => {
         if (context !== owner || disposed) return;
         // A closed context is terminal; the next wake/foreground creates a
@@ -162,6 +167,7 @@ export function createAudio({ enabled: initialEnabled = true, volume: initialVol
     }
     scorePlayer?.pause();
     bedPlayer?.pause();
+    shorelife?.reset();
     lastReel = -1;
     resetBird = everRunning;
   }
@@ -181,7 +187,7 @@ export function createAudio({ enabled: initialEnabled = true, volume: initialVol
     }
     continuous.length = 0;
     context = master = ambientBus = interactionBus = musicBus = musicDuck = null;
-    scorePlayer = bedPlayer = preparing = noiseBuffer = windGain = waterGain = null;
+    shorelife = scorePlayer = bedPlayer = preparing = noiseBuffer = windGain = waterGain = null;
     lastReel = -1;
     resetBird = everRunning;
   }
@@ -457,12 +463,13 @@ export function createAudio({ enabled: initialEnabled = true, volume: initialVol
       else if (name === 'recover') tone(523.25,.25,.022,0,440);
       else if (name === 'cancel') tone(330,.18,.022,0,220);
     },
-    update(time) {
+    update(time, eye, target) {
       if (!Number.isFinite(time) || !canPlay()) return;
       if (resetBird || time < lastUpdate) nextBird = time + 8;
       resetBird = false;
       lastUpdate = time;
       const now = context.currentTime;
+      shorelife?.update(environment, eye, target);
       const night = environment.night;
       const pine=environment.spot==='pines';
       const winter=environment.season==='winter';
